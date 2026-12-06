@@ -1,3 +1,7 @@
-<img width="498" height="310" alt="welcome-to-the-nhk-nhk" src="https://github.com/user-attachments/assets/913df8db-7259-410a-ac9c-9beb9cbc968c" />
+<div align="center">
 
-I'm some random teen working on random stuff
+<picture>
+  <img src="./assets/spread.svg" width="100%" alt="dodo986" />
+</picture>
+
+</div>

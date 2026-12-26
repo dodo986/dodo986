@@ -1,0 +1,50 @@
+name: Update N.H.K. Profile Stats
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate_spread.py"
+      - "assets/src/**"
+
+permissions:
+  contents: write
+
+jobs:
+  update-spread:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fontTools and URW editorial fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-urw-base35
+          pip install --no-cache-dir fonttools
+
+      - name: Regenerate live N.H.K. profile SVG
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+        run: python3 scripts/generate_spread.py
+
+      - name: Commit updated spread if changed
+        run: |
+          if git diff --quiet assets/nhk-spread.svg; then
+            echo "No stats changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/nhk-spread.svg
+          git commit -m "chore: update live GitHub stats in N.H.K. spread"
+          git push
